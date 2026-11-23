@@ -2,28 +2,29 @@ import { useEffect } from 'react';
 import ReactNativePoolakey, { type Spec } from './NativeReactNativePoolakey';
 
 let isConnected = false;
-let isConnecting = false;
+let connecting: Promise<void> | null = null;
 
-const connect = (rsa: string): Promise<void> =>
-  new Promise((resolve, reject) => {
-    if (isConnected || isConnecting) return;
-    isConnecting = true;
-    ReactNativePoolakey.connectPayment(rsa)
-      .then(() => {
-        isConnected = true;
-        resolve();
-      })
-      .catch((e: Error) => {
-        isConnected = false;
-        reject(e);
-      })
-      .finally(() => (isConnecting = false));
-  });
+const connect = (rsa: string): Promise<void> => {
+  if (isConnected) return Promise.resolve();
+  if (connecting) return connecting;
+  connecting = ReactNativePoolakey.connectPayment(rsa)
+    .then(() => {
+      isConnected = true;
+    })
+    .catch((e: Error) => {
+      isConnected = false;
+      throw e;
+    })
+    .finally(() => {
+      connecting = null;
+    });
+  return connecting;
+};
 
 const disconnect = () => {
   ReactNativePoolakey.disconnectPayment();
   isConnected = false;
-  isConnecting = false;
+  connecting = null;
 };
 
 type Poolakey = Omit<Spec, 'connectPayment' | 'disconnectPayment'> & {

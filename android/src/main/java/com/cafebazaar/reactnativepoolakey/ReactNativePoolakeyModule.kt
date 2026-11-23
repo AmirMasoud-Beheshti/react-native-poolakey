@@ -164,7 +164,7 @@ class ReactNativePoolakeyModule(private val reactContext: ReactApplicationContex
           promise?.reject(it)
         }
         querySucceed {
-          promise?.resolve(Arguments.fromList(it))
+          resolveBridge(promise, it)
         }
       }
     }
@@ -175,7 +175,7 @@ class ReactNativePoolakeyModule(private val reactContext: ReactApplicationContex
       payment.getSubscribedProducts {
         queryFailed { promise?.reject(it) }
         querySucceed {
-          promise?.resolve(Util.getWritableMapOf(it))
+          resolveBridge(promise, it)
         }
       }
     }
@@ -194,7 +194,7 @@ class ReactNativePoolakeyModule(private val reactContext: ReactApplicationContex
           if (product == null) {
             promise?.reject(code = "notFound", "Product with id $productId not found")
           } else {
-            promise?.resolve(Util.getWritableMapOf(product))
+            resolveBridge(promise, product)
           }
         }
       }
@@ -213,7 +213,7 @@ class ReactNativePoolakeyModule(private val reactContext: ReactApplicationContex
           if (product == null) {
             promise?.reject(code = "notFound", "Product with id $productId not found")
           } else {
-            promise?.resolve(Util.getWritableMapOf(product))
+            resolveBridge(promise, product)
           }
         }
       }
@@ -230,7 +230,7 @@ class ReactNativePoolakeyModule(private val reactContext: ReactApplicationContex
       payment.getInAppSkuDetails(productIdsList) {
         getSkuDetailsFailed { promise?.reject(it) }
         getSkuDetailsSucceed {
-          promise?.resolve(Util.getWritableMapOf(it))
+          resolveBridge(promise, it)
         }
       }
     }
@@ -246,11 +246,19 @@ class ReactNativePoolakeyModule(private val reactContext: ReactApplicationContex
       payment.getSubscriptionSkuDetails(productIdsList) {
         getSkuDetailsFailed { promise?.reject(it) }
         getSkuDetailsSucceed {
-          promise?.resolve(Util.getWritableMapOf(it))
+          resolveBridge(promise, it)
         }
       }
     }
   } // end getSubscriptionSkuDetails
+
+  private fun resolveBridge(promise: Promise?, value: Any?) {
+    try {
+      promise?.resolve(Util.toWritable(value))
+    } catch (error: Exception) {
+      promise?.reject(error)
+    }
+  }
 
   private fun runIfPaymentInitialized(promise: Promise?, callback: () -> Unit) {
     if (::payment.isInitialized.not()) {

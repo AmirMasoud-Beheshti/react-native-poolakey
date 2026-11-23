@@ -15,7 +15,11 @@ class PaymentActivity : ComponentActivity() {
 
     val callback: PurchaseCallback.() -> Unit = {
       purchaseSucceed { purchaseEntity ->
-        promise.resolve(Util.getWritableMapOf(purchaseEntity))
+        try {
+          promise.resolve(Util.toWritable(purchaseEntity))
+        } catch (error: Exception) {
+          promise.reject(error)
+        }
         finish()
       }
       purchaseCanceled {
