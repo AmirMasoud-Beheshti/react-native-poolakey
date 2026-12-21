@@ -40,6 +40,10 @@ export interface Spec extends TurboModule {
   querySubscribeProduct(productId: string): Promise<PurchaseInfo>;
   getInAppSkuDetails(productIds: string[]): Promise<SkuDetails>;
   getSubscriptionSkuDetails(productIds: string[]): Promise<SkuDetails>;
+  checkTrialSubscription(): Promise<{
+    isAvailable: boolean;
+    trialPeriodDays: number;
+  }>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('ReactNativePoolakey');

@@ -52,6 +52,7 @@ const poolakey: Poolakey = {
     ReactNativePoolakey.consumePurchase(purchaseToken),
   getPurchasedProducts: ReactNativePoolakey.getPurchasedProducts,
   getSubscribedProducts: ReactNativePoolakey.getSubscribedProducts,
+  checkTrialSubscription: ReactNativePoolakey.checkTrialSubscription,
   getInAppSkuDetails: (productIds) =>
     ReactNativePoolakey.getInAppSkuDetails(productIds),
   getSubscriptionSkuDetails: (productIds) =>

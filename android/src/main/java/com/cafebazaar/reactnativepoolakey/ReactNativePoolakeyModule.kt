@@ -252,6 +252,20 @@ class ReactNativePoolakeyModule(private val reactContext: ReactApplicationContex
     }
   } // end getSubscriptionSkuDetails
 
+  override fun checkTrialSubscription(promise: Promise?) {
+    runIfPaymentInitialized(promise) {
+      payment.checkTrialSubscription {
+        checkTrialSubscriptionFailed { promise?.reject(it) }
+        checkTrialSubscriptionSucceed { info ->
+          val map = Arguments.createMap()
+          map.putBoolean("isAvailable", info.isAvailable)
+          map.putInt("trialPeriodDays", info.trialPeriodDays)
+          promise?.resolve(map)
+        }
+      }
+    }
+  } // end checkTrialSubscription
+
   private fun resolveBridge(promise: Promise?, value: Any?) {
     try {
       promise?.resolve(Util.toWritable(value))
